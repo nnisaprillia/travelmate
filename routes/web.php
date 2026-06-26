@@ -1,15 +1,26 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Livewire\Volt\Volt;
 
 Route::view('/', 'welcome');
 
-Route::view('dashboard', 'dashboard')
-    ->middleware(['auth', 'verified'])
-    ->name('dashboard');
+Route::middleware(['auth', 'verified'])->group(function () {
 
-Route::view('profile', 'profile')
-    ->middleware(['auth'])
-    ->name('profile');
+    Route::view('/dashboard', 'dashboard')->name('dashboard');
+
+    Route::view('/profile', 'profile')->name('profile');
+
+    Route::middleware('admin')->prefix('admin')->group(function () {
+
+        Volt::route('/dashboard', 'admin.dashboard')
+            ->name('admin.dashboard');
+
+        Volt::route('/destinations', 'admin.destinations.index')
+            ->name('admin.destinations.index');
+
+    });
+
+});
 
 require __DIR__.'/auth.php';
